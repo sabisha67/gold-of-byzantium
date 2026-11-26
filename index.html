@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Золото Византии — викторина о соборе Святой Софии</title>
+  <meta name="description" content="Викторина о Византийской империи, Юстиниане I и соборе Святой Софии: пять вопросов с пояснениями и небольшой опрос в конце.">
+  <meta name="theme-color" content="#08152a">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Золото Византии">
+  <meta property="og:title" content="Золото Византии">
+  <meta property="og:description" content="Пять вопросов о столице империи, Юстиниане I и Святой Софии — с пояснениями и опросом в конце.">
+  <meta property="og:url" content="https://sabisha67.github.io/gold-of-byzantium/">
+  <meta property="og:image" content="https://sabisha67.github.io/gold-of-byzantium/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Forum&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Перейти к викторине</a>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M12 44v-3a20 13 0 0 1 40 0v3z" fill="none" stroke="#c9a24a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M32 27v-6" stroke="#c9a24a" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="32" cy="18" r="3" fill="#ecd690"/>
+        <path d="M10 50h44" stroke="#9a2b3f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M22 44v-6M42 44v-6" stroke="#c9a24a" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span class="brand__name">Золото Византии</span>
+    </div>
+    <button class="masthead__stats" id="btn-stats" type="button" title="Сводка ответов на этом устройстве">Статистика</button>
+  </header>
+
+  <main class="stage" id="app">
+    <!-- ─── Стартовый экран ─────────────────────────────────────────── -->
+    <section class="screen is-active" id="screen-start" aria-labelledby="start-title">
+      <div class="hero">
+        <p class="eyebrow">Византия · VI век · Викторина</p>
+        <h1 class="hero__title" id="start-title">Золото<br>Византии</h1>
+        <svg class="ornament" viewBox="0 0 280 24" width="280" height="24" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <path d="M9 7l5 5-5 5-5-5zM271 7l5 5-5 5-5-5z"/>
+            <path d="M114 12l5-4.5 5 4.5-5 4.5zM156 12l5-4.5 5 4.5-5 4.5z"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M18 12h86M176 12h86"/>
+            <circle cx="140" cy="12" r="7"/>
+          </g>
+          <path fill="currentColor" d="M140 1.5l3.2 7.3 7.3 3.2-7.3 3.2-3.2 7.3-3.2-7.3-7.3-3.2 7.3-3.2z"/>
+        </svg>
+        <p class="hero__lead">Пять вопросов о столице империи, Юстиниане&nbsp;I и соборе Святой Софии — с пояснениями после каждого ответа и небольшим опросом в конце.</p>
+      </div>
+
+      <svg class="sophia" viewBox="0 0 640 330" role="img" aria-labelledby="sophia-title" focusable="false">
+        <title id="sophia-title">Собор Святой Софии: огромный купол, два полукупола и четыре минарета</title>
+        <defs>
+          <linearGradient id="s-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="640" y2="0">
+            <stop offset="0" stop-color="#9a7a2c"/>
+            <stop offset=".25" stop-color="#d9b75a"/>
+            <stop offset=".5" stop-color="#f3df9e"/>
+            <stop offset=".75" stop-color="#d9b75a"/>
+            <stop offset="1" stop-color="#9a7a2c"/>
+          </linearGradient>
+          <linearGradient id="s-dome" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b5a97"/>
+            <stop offset="1" stop-color="#0e2446"/>
+          </linearGradient>
+          <radialGradient id="s-halo">
+            <stop offset="0" stop-color="#c9a24a" stop-opacity=".32"/>
+            <stop offset="1" stop-color="#c9a24a" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="s-windows" x="232" y="132" width="11" height="28" patternUnits="userSpaceOnUse">
+            <path d="M2.5 25V14a3 3 0 0 1 6 0V25Z" fill="#050d1a"/>
+          </pattern>
+          <pattern id="s-light" x="232" y="132" width="11" height="28" patternUnits="userSpaceOnUse">
+            <path d="M2.5 25V14a3 3 0 0 1 6 0V25Z" fill="#ffe7a3"/>
+          </pattern>
+          <pattern id="s-arches" x="180" y="206" width="28" height="34" patternUnits="userSpaceOnUse">
+            <path d="M8 32V12a6 6 0 0 1 12 0V32Z" fill="#050d1a" stroke="url(#s-gold)" stroke-width="1.2"/>
+          </pattern>
+          <g id="s-minaret">
+            <g fill="#0b1d39" stroke="url(#s-gold)" stroke-width="1.5" stroke-linejoin="round">
+              <rect x="-13" y="262" width="26" height="38"/>
+              <rect x="-6" y="150" width="12" height="112"/>
+              <path d="M-6 150L-9 138H9L6 150Z"/>
+              <rect x="-10" y="131" width="20" height="7"/>
+              <rect x="-4" y="96" width="8" height="35"/>
+              <path d="M-8 96L0 72L8 96Z"/>
+            </g>
+            <path d="M0 72V64" stroke="url(#s-gold)" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="0" cy="61" r="2.5" fill="#f3df9e"/>
+          </g>
+        </defs>
+
+        <circle cx="320" cy="150" r="200" fill="url(#s-halo)"/>
+
+        <!-- дальние минареты -->
+        <use href="#s-minaret" transform="translate(140 22) scale(1 .93)" opacity=".5"/>
+        <use href="#s-minaret" transform="translate(500 22) scale(1 .93)" opacity=".5"/>
+
+        <!-- корпус -->
+        <path d="M232 132A88 50 0 0 1 408 132A62 36 0 0 1 470 168A24 18 0 0 1 494 186H524V300H116V186H146A24 18 0 0 1 170 168A62 36 0 0 1 232 132Z" fill="#0b1d39"/>
+        <path d="M232 132A88 50 0 0 1 408 132Z" fill="url(#s-dome)"/>
+        <path d="M232 132A62 36 0 0 0 170 168H232Z" fill="#13315c"/>
+        <path d="M408 132A62 36 0 0 1 470 168H408Z" fill="#13315c"/>
+        <path d="M170 168A24 18 0 0 0 146 186H170Z" fill="#102a4f"/>
+        <path d="M470 168A24 18 0 0 1 494 186H470Z" fill="#102a4f"/>
+
+        <g fill="none" stroke="url(#s-gold)" stroke-width="1" opacity=".5">
+          <path d="M238 132A82 50 0 0 1 402 132"/>
+          <path d="M258 132A62 50 0 0 1 382 132"/>
+          <path d="M286 132A34 50 0 0 1 354 132"/>
+          <path d="M320 82V132"/>
+          <path d="M232 143A43 25 0 0 0 189 168"/>
+          <path d="M232 154A25 14 0 0 0 207 168"/>
+          <path d="M408 143A43 25 0 0 1 451 168"/>
+          <path d="M408 154A25 14 0 0 1 433 168"/>
+        </g>
+
+        <rect x="232" y="132" width="176" height="28" fill="url(#s-windows)"/>
+        <rect class="sophia__light" x="232" y="132" width="176" height="28" fill="url(#s-light)"/>
+        <g fill="none" stroke="url(#s-gold)" stroke-width="1.5">
+          <path d="M232 132H408M232 160H408M170 168H470M116 196H524"/>
+        </g>
+        <path d="M320 82V74" stroke="url(#s-gold)" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="320" cy="71" r="2.5" fill="#f3df9e"/>
+
+        <!-- стены -->
+        <rect x="180" y="206" width="280" height="34" fill="url(#s-arches)"/>
+        <g fill="#050d1a" stroke="url(#s-gold)" stroke-width="1.2">
+          <path d="M123 232V214a8 8 0 0 1 16 0V232Z"/>
+          <path d="M501 232V214a8 8 0 0 1 16 0V232Z"/>
+          <path d="M304 300V270a16 16 0 0 1 32 0V300Z"/>
+        </g>
+        <g fill="none" stroke="url(#s-gold)" stroke-width="1.2" opacity=".55">
+          <path d="M146 186V300M494 186V300M172 168V300M468 168V300"/>
+        </g>
+
+        <!-- контур -->
+        <path d="M232 132A88 50 0 0 1 408 132A62 36 0 0 1 470 168A24 18 0 0 1 494 186H524V300H116V186H146A24 18 0 0 1 170 168A62 36 0 0 1 232 132Z" fill="none" stroke="url(#s-gold)" stroke-width="2" stroke-linejoin="round"/>
+
+        <!-- ближние минареты -->
+        <use href="#s-minaret" transform="translate(58 0)"/>
+        <use href="#s-minaret" transform="translate(582 0)"/>
+        <path d="M36 300H604" stroke="url(#s-gold)" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+
+      <div class="hero__actions">
+        <button class="btn btn--primary btn--lg" id="btn-start" type="button">Начать викторину</button>
+        <p class="hero__meta"><span>5 вопросов</span><span>около 3 минут</span><span>опрос в конце</span></p>
+      </div>
+    </section>
+
+    <!-- ─── Викторина ───────────────────────────────────────────────── -->
+    <section class="screen" id="screen-quiz" aria-labelledby="quiz-question" hidden>
+      <div class="panel frame">
+        <header class="panel__head">
+          <p class="eyebrow" id="quiz-step">Вопрос 1 из 5</p>
+          <div class="progress" id="quiz-progress" role="progressbar" aria-label="Прохождение викторины" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+            <span class="progress__bar" id="quiz-bar"></span>
+          </div>
+        </header>
+        <div class="panel__body" id="quiz-body"></div>
+      </div>
+    </section>
+
+    <!-- ─── Результат викторины ─────────────────────────────────────── -->
+    <section class="screen" id="screen-result" aria-labelledby="result-title" hidden>
+      <div class="panel frame">
+        <div class="score">
+          <p class="eyebrow">Ваш результат</p>
+          <div class="score__medal"><span class="score__value" id="score-correct">0</span><span class="score__of">из 5</span></div>
+          <h2 class="score__title" id="result-title" tabindex="-1"></h2>
+          <p class="score__text" id="result-text"></p>
+        </div>
+        <div class="review" id="review"></div>
+        <div class="actions">
+          <button class="btn btn--primary" id="btn-to-survey" type="button">Перейти к опросу</button>
+          <button class="btn btn--ghost" id="btn-retry" type="button">Пройти заново</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Опрос ───────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-survey" aria-labelledby="survey-question" hidden>
+      <div class="panel frame">
+        <header class="panel__head">
+          <p class="eyebrow" id="survey-step">Опрос · вопрос 1 из 3</p>
+          <div class="progress" id="survey-progress" role="progressbar" aria-label="Прохождение опроса" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+            <span class="progress__bar" id="survey-bar"></span>
+          </div>
+        </header>
+        <div class="panel__body" id="survey-body"></div>
+      </div>
+    </section>
+
+    <!-- ─── Финал ───────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-final" aria-labelledby="final-title" hidden>
+      <div class="panel frame">
+        <div class="final">
+          <svg class="ornament" viewBox="0 0 280 24" width="280" height="24" aria-hidden="true" focusable="false">
+            <g fill="currentColor">
+              <path d="M9 7l5 5-5 5-5-5zM271 7l5 5-5 5-5-5z"/>
+              <path d="M114 12l5-4.5 5 4.5-5 4.5zM156 12l5-4.5 5 4.5-5 4.5z"/>
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M18 12h86M176 12h86"/>
+              <circle cx="140" cy="12" r="7"/>
+            </g>
+            <path fill="currentColor" d="M140 1.5l3.2 7.3 7.3 3.2-7.3 3.2-3.2 7.3-3.2-7.3-7.3-3.2 7.3-3.2z"/>
+          </svg>
+          <h2 class="final__title" id="final-title" tabindex="-1">Спасибо!</h2>
+          <p class="final__text">Вы прошли викторину и поделились впечатлениями. Ответы сохранены в статистике на этом устройстве.</p>
+          <dl class="summary" id="final-summary"></dl>
+          <div class="actions actions--center">
+            <button class="btn btn--primary" id="btn-copy" type="button">Скопировать результат</button>
+            <button class="btn btn--ghost" id="btn-again" type="button">Пройти ещё раз</button>
+          </div>
+        </div>
+        <div class="facts">
+          <h3 class="facts__title">Интересно знать</h3>
+          <ol class="facts__list" id="facts-list"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Ответы сохраняются только на этом устройстве и никуда не отправляются.</p>
+  </footer>
+
+  <!-- ─── Статистика для автора ─────────────────────────────────────── -->
+  <dialog class="stats" id="stats-dialog" aria-labelledby="stats-title">
+    <div class="stats__inner frame">
+      <header class="stats__head">
+        <div>
+          <p class="eyebrow">Для автора</p>
+          <h2 class="stats__heading" id="stats-title">Статистика ответов</h2>
+        </div>
+        <button class="stats__close" id="btn-stats-close" type="button" aria-label="Закрыть статистику">✕</button>
+      </header>
+      <p class="stats__note" id="stats-note"></p>
+      <div class="stats__body" id="stats-body"></div>
+      <footer class="stats__foot">
+        <button class="btn btn--ghost" id="btn-stats-copy" type="button">Скопировать</button>
+        <button class="btn btn--danger" id="btn-stats-clear" type="button">Очистить</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">Для работы викторины нужно включить JavaScript в настройках браузера.</p></noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
