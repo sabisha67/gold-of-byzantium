@@ -796,6 +796,22 @@ body::before {
   color: var(--ink-muted);
 }
 
+/* строка о состоянии отправки ответов автору сайта */
+.final__send {
+  margin: 12px auto 0;
+  font-size: .95rem;
+  color: var(--ink-muted);
+}
+
+.final__send.is-sent {
+  color: var(--gold-300);
+}
+
+.final__send.is-retry,
+.final__send.is-rejected {
+  color: var(--wine-300);
+}
+
 .summary {
   display: grid;
   gap: 8px;
