@@ -10,6 +10,11 @@
 (() => {
   'use strict';
 
+  /* Куда отправлять ответы. Вставьте адрес вашей формы Formspree,
+   * например 'https://formspree.io/f/xxxxxxxx'. Если оставить пустым,
+   * ответы сохраняются только на устройстве и никуда не отправляются. */
+  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xoedbneg';
+
   const QUIZ = [
     {
       question: 'Как называлась столица Византийской империи?',
@@ -76,6 +81,8 @@
   ];
 
   const STORAGE_KEY = 'gold-of-byzantium:stats:v1';
+  const OUTBOX_KEY = 'gold-of-byzantium:outbox:v1';
+  const OUTBOX_LIMIT = 50;
   const LETTERS = ['А', 'Б', 'В', 'Г', 'Д'];
   const ICONS = {
     check: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -103,8 +110,10 @@
     surveyBody: $('survey-body'),
     final: $('screen-final'),
     finalTitle: $('final-title'),
+    finalSend: $('final-send'),
     summary: $('final-summary'),
     facts: $('facts-list'),
+    footerNote: $('footer-note'),
     dialog: $('stats-dialog'),
     statsNote: $('stats-note'),
     statsBody: $('stats-body'),
@@ -113,12 +122,16 @@
   };
 
   const state = {
-    order: [],    // перемешанный порядок вариантов текущего вопроса
-    answers: [],  // выбранный вариант (исходный номер) для каждого вопроса
-    survey: [],   // выбранный уровень (0–3) для каждого вопроса опроса
+    session: '',      // случайный код: связывает ответы одного прохождения
+    order: [],        // перемешанный порядок вариантов текущего вопроса
+    answers: [],      // выбранный вариант (исходный номер) для каждого вопроса
+    survey: [],       // выбранный уровень (0–3) для каждого вопроса опроса
+    quizSent: false,  // ответы викторины уже ушли отдельно
+    finalSent: false, // полный ответ уже поставлен в очередь на отправку
   };
 
   let stats = loadStats();
+  let outbox = loadOutbox();
 
   /* ─── Экраны ─────────────────────────────────────────────────────── */
 
@@ -145,7 +158,13 @@
   /* ─── Викторина ──────────────────────────────────────────────────── */
 
   function startQuiz() {
+    // Ответ прошедшего викторину, но не прошедшего опрос, не должен пропасть.
+    sendQuizAnswers();
+    state.session = newId();
     state.answers = [];
+    state.survey = [];
+    state.quizSent = false;
+    state.finalSent = false;
     show(el.quiz);
     renderQuestion(0);
   }
@@ -300,6 +319,7 @@
       ${SURVEY.map((s, i) => `
         <div class="summary__row"><dt>${s.question}</dt><dd>${s.options[state.survey[i]]}</dd></div>`).join('')}`;
     show(el.final, el.finalTitle);
+    deliverFinal();
   }
 
   function resultAsText() {
@@ -308,6 +328,175 @@
       `Викторина: ${countCorrect()} из ${QUIZ.length}`,
       ...SURVEY.map((s, i) => `${s.question} ${s.options[state.survey[i]]}`),
     ].join('\n');
+  }
+
+  /* ─── Отправка ответов в Formspree ───────────────────────────────── */
+
+  const SEND_TEXT = {
+    off: 'Ответы сохранены в статистике на этом устройстве.',
+    sending: 'Отправляем ответы автору сайта…',
+    sent: 'Ответы отправлены автору сайта.',
+    retry: 'Нет связи с сервером — ответы уйдут при следующем открытии сайта.',
+    rejected: 'Не удалось отправить ответы автору сайта.',
+  };
+
+  const KEEPALIVE = typeof Request === 'function' && 'keepalive' in Request.prototype;
+  let flushing = null;
+
+  function setSendStatus(status) {
+    el.finalSend.textContent = SEND_TEXT[status];
+    el.finalSend.className = `final__send is-${status}`;
+  }
+
+  // Опрос пройден: ставим полный ответ в очередь и сразу пробуем отправить.
+  async function deliverFinal() {
+    if (!FORMSPREE_ENDPOINT) {
+      setSendStatus('off');
+      return;
+    }
+    state.finalSent = true;
+    const item = { id: newId(), at: Date.now(), data: buildPayload('full') };
+    outbox.push(item);
+    saveOutbox();
+
+    setSendStatus('sending');
+    const outcome = await flushOutbox();
+    setSendStatus(outcome[item.id] || 'retry');
+  }
+
+  // Викторина пройдена, а опрос нет (вкладку закрыли или начали заново) —
+  // отправляем хотя бы ответы викторины.
+  function sendQuizAnswers() {
+    if (!FORMSPREE_ENDPOINT || state.quizSent || state.finalSent) return;
+    if (state.answers.length < QUIZ.length) return;
+
+    const item = { id: newId(), at: Date.now(), data: buildPayload('quiz') };
+    state.quizSent = true;
+    // Запрос переживёт закрытие вкладки.
+    let failed = Promise.resolve(false);
+    if (KEEPALIVE) {
+      failed = fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        body: new URLSearchParams(item.data),
+        headers: { Accept: 'application/json' },
+        keepalive: true,
+      }).then((response) => !response.ok, () => true);
+    } else if (navigator.sendBeacon(FORMSPREE_ENDPOINT, new URLSearchParams(item.data)) === false) {
+      failed = Promise.resolve(true);
+    }
+    // Если страница осталась открыта и отправка сорвалась — ответ останется в очереди.
+    failed.then((isFailed) => {
+      if (isFailed) {
+        outbox.push(item);
+        saveOutbox();
+      }
+    });
+  }
+
+  function buildPayload(kind) {
+    const score = `${countCorrect()} из ${QUIZ.length}`;
+    const interest = (state.survey.reduce((acc, level) => acc + level + 1, 0) / SURVEY.length).toFixed(1).replace('.', ',');
+    const data = {
+      subject: kind === 'full' ? `Новый ответ: ${score}, интерес ${interest} из 4` : `Новый ответ (только викторина): ${score}`,
+      'Тип ответа': kind === 'full' ? 'Викторина и опрос' : 'Только викторина (опрос не завершён)',
+      'Код сессии': state.session,
+      'Дата и время': new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()),
+      'Устройство': window.matchMedia('(pointer: coarse)').matches ? 'телефон или планшет' : 'компьютер',
+    };
+
+    // Если ответы викторины уже ушли отдельно, повторно их не шлём.
+    if (!state.quizSent) {
+      data['Результат викторины'] = score;
+      QUIZ.forEach((q, i) => {
+        data[`Вопрос ${i + 1}`] = q.question;
+        data[`Ответ ${i + 1}`] = describeAnswer(q, state.answers[i]);
+      });
+    }
+
+    if (kind === 'full') {
+      SURVEY.forEach((s, i) => {
+        data[`Вопрос опроса ${i + 1}`] = s.question;
+        data[`Ответ опроса ${i + 1}`] = `${state.survey[i] + 1}. ${s.options[state.survey[i]]}`;
+      });
+      data['Средний уровень заинтересованности'] = `${interest} из 4`;
+    }
+    return data;
+  }
+
+  function describeAnswer(q, picked) {
+    return picked === q.answer
+      ? `${q.options[picked]} — верно`
+      : `${q.options[picked]} — неверно (верно: ${q.options[q.answer]})`;
+  }
+
+  // Отправляет всё, что ждёт в очереди, и возвращает итог по каждому ответу: { id: 'sent' | 'rejected' }.
+  // Ответы, оставшиеся в очереди, не попали в итог — их ждёт следующая попытка.
+  function flushOutbox() {
+    if (!FORMSPREE_ENDPOINT) return Promise.resolve({});
+    if (!flushing) {
+      flushing = drainOutbox().finally(() => {
+        flushing = null;
+      });
+    }
+    return flushing;
+  }
+
+  // Связь вернулась: отправляем очередь и убираем предупреждение, если она опустела.
+  function flushAndReport() {
+    flushOutbox().then(() => {
+      if (!outbox.length && el.finalSend.classList.contains('is-retry')) setSendStatus('sent');
+    });
+  }
+
+  async function drainOutbox() {
+    const outcome = {};
+    while (outbox.length) {
+      const [item] = outbox;
+      const result = await postForm(item.data);
+      // Нет сети — остальное ждёт следующего раза.
+      if (result === 'retry') break;
+      // Успех или отказ сервера: повторение одного и того же ничего не изменит.
+      outcome[item.id] = result;
+      outbox.shift();
+      saveOutbox();
+    }
+    return outcome;
+  }
+
+  async function postForm(payload) {
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        body: new URLSearchParams(payload),
+        headers: { Accept: 'application/json' },
+      });
+      if (response.ok) return 'sent';
+      // 429 и сбои сервера стоит повторить, остальные ошибки — нет.
+      return response.status === 429 || response.status >= 500 ? 'retry' : 'rejected';
+    } catch (error) {
+      return 'retry';
+    }
+  }
+
+  function loadOutbox() {
+    try {
+      const list = JSON.parse(localStorage.getItem(OUTBOX_KEY));
+      return Array.isArray(list) ? list.slice(-OUTBOX_LIMIT) : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveOutbox() {
+    try {
+      localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox.slice(-OUTBOX_LIMIT)));
+    } catch (error) {
+      // Хранилище недоступно — ответ останется в памяти до конца сессии.
+    }
+  }
+
+  function newId() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('');
   }
 
   /* ─── Статистика (хранится только в этом браузере) ───────────────── */
@@ -394,7 +583,8 @@
       return;
     }
 
-    el.statsNote.textContent = `Викторину начали ${started} ${plural(started, 'раз', 'раза', 'раз')}, опрос завершили ${stats.finished}. Данные хранятся только в этом браузере.`;
+    const remote = FORMSPREE_ENDPOINT ? ' Ответы с других устройств смотрите в Formspree.' : '';
+    el.statsNote.textContent = `Викторину начали ${started} ${plural(started, 'раз', 'раза', 'раз')}, опрос завершили ${stats.finished}. Данные хранятся только в этом браузере.${remote}`;
     el.statsCopy.disabled = false;
     el.statsClear.disabled = false;
 
@@ -515,5 +705,14 @@
     }
   });
 
+  window.addEventListener('pagehide', sendQuizAnswers);
+  window.addEventListener('online', flushAndReport);
+
   el.facts.innerHTML = FACTS.map((fact) => `<li>${fact}</li>`).join('');
+  el.footerNote.textContent = FORMSPREE_ENDPOINT
+    ? 'Ответы сохраняются в этом браузере и отправляются автору сайта через сервис Formspree. Имя, почта и другие личные данные не запрашиваются.'
+    : 'Ответы сохраняются только на этом устройстве и никуда не отправляются.';
+
+  // Отправляем ответы, которым в прошлый раз не хватило сети.
+  flushOutbox();
 })();
